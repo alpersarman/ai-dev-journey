@@ -1,0 +1,27 @@
+## Kimlik Doğrulama
+Tüm isteklerde X-Api-Key başlığı zorunludur. Key eksikse veya geçersizse API 401 hatası döner.
+Key'ler 90 gün sonra otomatik olarak süresi dolar. Süresi dolan key ile yapılan istekler 401 döner.
+Yeni key, panelde Ayarlar > API Anahtarları bölümünden oluşturulur.
+
+## IP Kısıtlaması
+Üretim ortamında sadece panelde tanımlı IP adreslerinden gelen isteklere izin verilir.
+Tanımsız bir IP'den gelen istek 403 hatasıyla reddedilir. IP değişikliği en fazla 1 saat içinde geçerli olur.
+Panelde en fazla 5 IP tanımlanabilir.
+
+## Gönderi Oluşturma
+Gönderi oluşturmak için POST /v1/shipments endpoint'i kullanılır. Zorunlu alanlar: alici_adi, alici_adres, il, ilce, agirlik_kg.
+Ağırlık 0.1 ile 30 kg arasında olmalıdır. 30 kg üzeri gönderiler için kargo ekibiyle iletişime geçilmelidir.
+Başarılı istek 201 döner ve gönderi numarasını içerir.
+
+## Hız Sınırı
+Dakikada en fazla 60 istek atılabilir. Limit aşılırsa API 429 hatası döner ve Retry-After başlığında kaç saniye beklenmesi gerektiği yazar.
+Toplu işlemler için /v1/shipments/batch endpoint'i kullanılmalıdır; tek istekte en fazla 100 gönderi gönderilebilir.
+
+## Gönderi Sorgulama
+Gönderi durumunu sorgulamak için GET /v1/shipments/{gonderi_no} kullanılır.
+Durum değerleri: OLUSTURULDU, SUBEDE, DAGITIMDA, TESLIM_EDILDI, IADE.
+Teslim edilen gönderilerin kayıtları 12 ay boyunca sorgulanabilir.
+
+## Gönderi İptali
+Gönderi, durumu OLUSTURULDU iken iptal edilebilir. İptal için DELETE /v1/shipments/{gonderi_no} kullanılır.
+SUBEDE veya sonraki durumdaki gönderiler iptal edilemez, bunlar için iade süreci başlatılmalıdır.
